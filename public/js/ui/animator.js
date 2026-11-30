@@ -176,10 +176,15 @@ export async function runEvents(events, nextState) {
           sound.skip();
           showFxBurst('⊘⊘ 全跳', `${nameOf(nextState, ev.playerId)} 再出一回合！`, '#a855f7');
         } else if (ev.kind === 'draw' || ev.kind === 'stack' || ev.kind === 'stackTake') {
-          sound.heavyHit();
-          const label = ev.kind === 'stack' ? `累計 +${ev.total}` : `+${ev.amount}`;
-          const sub = ev.kind === 'stack' ? '可疊加更大抽牌牌！' : `${nameOf(nextState, ev.playerId)} 罰抽 ${ev.amount} 張`;
-          showFxBurst(label, sub, '#ef4444', (ev.total || ev.amount) >= 4);
+          if (ev.pending) {
+            sound.reverse();
+            showFxBurst('⚡ 萬用 +4！', `等待 ${nameOf(nextState, ev.playerId)} 選擇接受或質疑…`, '#facc15');
+          } else {
+            sound.heavyHit();
+            const label = ev.kind === 'stack' ? `累計 +${ev.total}` : `+${ev.amount}`;
+            const sub = ev.kind === 'stack' ? '可疊加更大抽牌牌！' : `${nameOf(nextState, ev.playerId)} 罰抽 ${ev.amount} 張`;
+            showFxBurst(label, sub, '#ef4444', (ev.total || ev.amount) >= 4);
+          }
         } else if (ev.kind === 'discardAll') {
           sound.playCard();
           showFxBurst('✦ 全丟', `一口氣丟掉 ${ev.count} 張同色牌`, '#22c55e');
@@ -259,9 +264,25 @@ export async function runEvents(events, nextState) {
         break;
       }
 
+      case 'challenge4': {
+        if (ev.guilty) {
+          sound.uno();
+          showFxBurst('🚨 質疑成功！', `${nameOf(nextState, ev.offenderId)} 手上有同色牌偷出 +4，改罰抽 4 張！`, '#22c55e', true);
+        } else {
+          sound.heavyHit();
+          showFxBurst('💥 質疑失敗 +6！', `${nameOf(nextState, ev.offenderId)} 清白！${nameOf(nextState, ev.challengerId)} 罰抽 6 張`, '#ef4444', true);
+        }
+        await sleep(360);
+        break;
+      }
+
       case 'uno': {
         sound.uno();
-        showFxBurst('UNO!', `${nameOf(nextState, ev.playerId)} 只剩一張牌！`, '#facc15', true);
+        if (ev.early) {
+          showToast(`🔔 ${nameOf(nextState, ev.playerId)} 預先喊了 UNO！`, 'success');
+        } else {
+          showFxBurst('UNO!', `${nameOf(nextState, ev.playerId)} 只剩一張牌！`, '#facc15', true);
+        }
         break;
       }
 

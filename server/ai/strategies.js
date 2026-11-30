@@ -16,8 +16,14 @@ function pickBestTarget(g, p, preferFewest = true, level = 'normal') {
 function cardScore(g, p, card, level = 'normal') {
   const f = faceOf(card, g.side);
   let score = f.points || 0;
-  // 留萬用牌作救命牌，除非手牌很少
-  if (isWild(f)) score -= p.hand.length > 3 ? (level === 'hard' ? 48 : 35) : -22;
+  // 留萬用牌作救命牌；且若開啟 +4 質疑且手上有當前同色牌，遵守官方規則盡量不偷出 wild4
+  if (isWild(f)) {
+    score -= p.hand.length > 3 ? (level === 'hard' ? 48 : 35) : -12;
+    if (f.value === 'wild4' && g.options.challenge4 && !g.stack) {
+      const hasActiveColor = p.hand.some((c) => c !== card && !isWild(faceOf(c, g.side)) && faceOf(c, g.side).color === g.activeColor);
+      if (hasActiveColor) score -= 140;
+    }
+  }
   // 疊加時優先出最小的能疊的牌，留大牌保命
   if (g.stack && f.draw) score = 100 - f.draw * 5;
   // 功能牌優先壓制快出完的對手

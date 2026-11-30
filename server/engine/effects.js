@@ -165,6 +165,7 @@ export const builtinPending = {
           ctx.skip += 1;
         }
       } else {
+        g.emit('fx', { kind: 'draw', amount: 4, playerId: pending.playerId });
         g.giveCards(victimIdx, 4, 'penalty');
         ctx.skip += 1;
       }

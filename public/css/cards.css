@@ -108,6 +108,16 @@
   background: conic-gradient(from -25deg, #ec4899 0 90deg, #06b6d4 90deg 180deg, #f97316 180deg 270deg, #9333ea 270deg 360deg);
 }
 
+/* 棄牌堆頂端萬用牌：直接顯示已選定的顏色發光邊框與橢圓色環 */
+.card.chosen-red .face    { border-color: #fb7185; box-shadow: 0 0 24px rgba(244, 63, 94, 0.88), inset 0 0 18px rgba(244, 63, 94, 0.55); }
+.card.chosen-yellow .face { border-color: #fde047; box-shadow: 0 0 24px rgba(250, 204, 21, 0.88), inset 0 0 18px rgba(250, 204, 21, 0.55); }
+.card.chosen-green .face  { border-color: #4ade80; box-shadow: 0 0 24px rgba(34, 197, 94, 0.88), inset 0 0 18px rgba(34, 197, 94, 0.55); }
+.card.chosen-blue .face   { border-color: #60a5fa; box-shadow: 0 0 24px rgba(59, 130, 246, 0.88), inset 0 0 18px rgba(59, 130, 246, 0.55); }
+.card.chosen-pink .face   { border-color: #f472b6; box-shadow: 0 0 24px rgba(236, 72, 153, 0.88), inset 0 0 18px rgba(236, 72, 153, 0.55); }
+.card.chosen-teal .face   { border-color: #22d3ee; box-shadow: 0 0 24px rgba(6, 182, 212, 0.88), inset 0 0 18px rgba(6, 182, 212, 0.55); }
+.card.chosen-orange .face { border-color: #fb923c; box-shadow: 0 0 24px rgba(249, 115, 22, 0.88), inset 0 0 18px rgba(249, 115, 22, 0.55); }
+.card.chosen-purple .face { border-color: #c084fc; box-shadow: 0 0 24px rgba(168, 85, 247, 0.88), inset 0 0 18px rgba(168, 85, 247, 0.55); }
+
 /* 官方立體黑邊陰影白色大字 */
 .face-center {
   position: relative;

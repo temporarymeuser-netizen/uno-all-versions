@@ -46,7 +46,10 @@ export function buildView(g, viewerId) {
       })),
       canDraw: isTurn && !blocked && !g.turn.hasDrawn,
       canPass: isTurn && !blocked && g.turn.hasDrawn,
-      canUno: !viewer.eliminated && ((viewer.hand.length === 2 && isTurn && !viewer.saidUno) || (viewer.hand.length === 1 && viewer.unoVulnerableUntil > now)),
+      canUno: !viewer.eliminated && (
+        (viewer.hand.length === 2 && isTurn && !viewer.saidUno && viewer.hand.some((c) => g.isPlayableNow(viewer, c)))
+        || (viewer.hand.length === 1 && viewer.unoVulnerableUntil > now)
+      ),
       canFaceDown: isTurn && !blocked && !!g.mode.allowFaceDown && !g.turn.hasDrawn,
       canTeamPass: isTurn && !blocked && g.teams.enabled && !!g.options.teamPass && !g.turn.hasDrawn && !g.stack
         && viewer.passesLeft > 0 && viewer.hand.length > 2 && mates.length > 0,

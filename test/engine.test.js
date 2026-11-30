@@ -356,3 +356,48 @@ test('AI 三段強度（easy / normal / hard）決策合法且困難 AI 優先�
     assert.ok(it && it.type === 'play');
   }
 });
+
+test('Classic 修正驗證：AI 有同色牌不亂出 +4、2 張無可出牌不誤亮 UNO、預喊不重複爆特效、尾牌 +2 計入結算', () => {
+  const g = new GameEngine({ mode: MODES.classic, players: makePlayers(3), seed: 25 });
+  g.start();
+  const p0 = g.currentPlayer();
+  const p1 = g.players[g.nextIndex(g.current, 1)];
+  const col = g.activeColor;
+  const wrongCol = col === 'red' ? 'blue' : 'red';
+
+  // 1. AI 手牌只剩 2 張且有同色牌時，應優先出同色牌而非違規偷出 wild4
+  p0.hand = [
+    { id: 'w4', light: F('wild', 'wild4'), dark: null },
+    { id: 'ok', light: F(col, '4'), dark: null },
+  ];
+  const move = decideTurn(g, p0, 'normal');
+  assert.equal(move.cardId, 'ok');
+
+  // 2. 手上 2 張都不能出時，canUno 應為 false
+  p0.hand = [
+    { id: 'u1', light: F(wrongCol, '8'), dark: null },
+    { id: 'u2', light: F(wrongCol, '9'), dark: null },
+  ];
+  // 確保數值也跟頂牌不同
+  g.discard.push({ id: 'topX', light: F(col, '1'), dark: null });
+  const v = buildView(g, p0.id);
+  assert.equal(v.me.canUno, false);
+
+  // 3. 預先按 UNO 再出倒數第 2 張牌，只應觸發一次早鳥 uno，不重複爆第二次
+  p0.hand = [
+    { id: 'p_ok', light: F(col, '6'), dark: null },
+    { id: 'p_last', light: F(col, 'draw2'), dark: null },
+  ];
+  g.drainEvents();
+  assert.equal(g.handle(p0.id, { type: 'uno' }).ok, true);
+  assert.equal(g.handle(p0.id, { type: 'play', cardId: 'p_ok' }).ok, true);
+  const unoEvents = g.drainEvents().filter((e) => e.type === 'uno');
+  assert.equal(unoEvents.length, 1);
+
+  // 4. 最後一張牌打出 +2 獲勝時，下家仍會先抽 2 張再計入結算
+  g.current = g.idxOf(p0.id);
+  const p1Before = p1.hand.length;
+  assert.equal(g.handle(p0.id, { type: 'play', cardId: 'p_last' }).ok, true);
+  assert.equal(g.phase, 'over');
+  assert.equal(p1.hand.length, p1Before + 2);
+});

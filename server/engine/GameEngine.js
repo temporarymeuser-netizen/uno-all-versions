@@ -12,7 +12,7 @@ import { TeamManager } from './TeamManager.js';
 export class GameError extends Error {}
 const fail = (msg) => { throw new GameError(msg); };
 
-export const UNO_CATCH_WINDOW_MS = 3000;
+export const UNO_CATCH_WINDOW_MS = 4500;
 
 function sanitizeOptions(defaults, input) {
   const out = { ...defaults };
@@ -380,9 +380,10 @@ export class GameEngine {
   handleUnoAfterPlay(p, sayUno) {
     if (p.hand.length === 1) {
       if (sayUno || p.saidUno) {
+        const alreadyAnnounced = p.saidUno;
         p.saidUno = true;
         p.unoVulnerableUntil = 0;
-        this.emit('uno', { playerId: p.id });
+        if (!alreadyAnnounced) this.emit('uno', { playerId: p.id });
       } else {
         p.unoVulnerableUntil = this.now() + UNO_CATCH_WINDOW_MS;
       }
@@ -562,8 +563,16 @@ const INTENTS = {
     };
     if (faceDown) this.openLiarWindow(p, card, realFace, effFace, snap);
     if (p.hand.length === 0) {
-      if (faceDown) this.liar.pendingWin = true;
-      else { this.declareWinner(idx, 'empty'); return; }
+      if (faceDown) {
+        this.liar.pendingWin = true;
+      } else {
+        // 官方規則：最後一張打出 +2/+4 結束牌局時，下家仍需抽完懲罰牌再結算計分
+        if (effFace.draw && !this.options.stacking && !targetId) {
+          this.giveCards(this.nextIndex(idx, 1), effFace.draw, 'penalty');
+        }
+        this.declareWinner(idx, 'empty');
+        return;
+      }
     }
     this.effectQueue = this.mode.resolveCard(this, p, effFace, ctx) || [];
     this.runQueue(ctx);
@@ -615,7 +624,7 @@ const INTENTS = {
       this.emit('uno', { playerId: p.id });
       return;
     }
-    if (p.hand.length === 2 && isTurn) {
+    if (p.hand.length === 2 && isTurn && p.hand.some((c) => this.isPlayableNow(p, c))) {
       if (!p.saidUno) { p.saidUno = true; this.emit('uno', { playerId: p.id, early: true }); }
       return;
     }

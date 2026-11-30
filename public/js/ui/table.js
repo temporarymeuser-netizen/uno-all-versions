@@ -182,11 +182,16 @@ export function renderTable(state) {
     ? `吃 +${state.stack.total}`
     : (state.mode.hasLauncher ? '按發牌機！' : '抽牌');
 
-  // 棄牌堆（顯示最近 4 張帶自然旋角）
+  // 棄牌堆（顯示最近 4 張帶自然旋角；若頂牌為萬用牌則染上選定顏色發光框）
   discardCardsEl.innerHTML = '';
   const topCards = state.discardTop.slice(-4);
   topCards.forEach((c, idx) => {
     const el = createCardEl(c, { side: state.side, size: 'md' });
+    const isTop = idx === topCards.length - 1;
+    const f = state.side === 'dark' && c.dark ? c.dark : c.light;
+    if (isTop && f?.color === 'wild' && state.activeColor && state.mode.usesColor) {
+      el.classList.add(`chosen-${state.activeColor}`);
+    }
     const seed = (c.id?.charCodeAt(0) || idx) % 15 - 7;
     el.style.transform = `rotate(${seed * 1.8}deg)`;
     el.style.zIndex = String(idx + 1);
@@ -414,7 +419,9 @@ function renderControls(state) {
   playerDock.classList.toggle('is-my-turn', activeMyTurn);
   myAvatarRing.classList.toggle('active', activeMyTurn);
   myTimerSec.classList.toggle('hidden', !activeMyTurn);
-  myTurnPill.textContent = activeMyTurn ? '輪到你出牌！' : (me.isTurn ? me.blocked : `輪到 ${curName}`);
+  myTurnPill.textContent = activeMyTurn
+    ? (me.canPass ? '抽到可出的牌！點牌打出或按「保留不出」' : '輪到你出牌！')
+    : (me.isTurn ? me.blocked : `輪到 ${curName}`);
   myTurnPill.classList.toggle('my-turn', activeMyTurn);
 
   if (activeMyTurn && state.turn?.serial !== lastMyTurnSerial) {

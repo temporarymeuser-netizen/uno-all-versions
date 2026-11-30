@@ -59,7 +59,7 @@ export class BotController {
       const catcher = g.players.find((o) => o !== vuln && !o.eliminated && isControlledByBot(o) && !g.teams.sameTeam(o, vuln));
       const catchProb = level === 'easy' ? 0.25 : (level === 'hard' ? 0.85 : 0.55);
       if (catcher && Math.random() < catchProb) {
-        this.later(1500 + Math.random() * 1000, () => {
+        this.later(2200 + Math.random() * 1200, () => {
           if (g.phase === 'playing' && vuln.unoVulnerableUntil > g.now()) {
             this.room.applyIntent(catcher.id, { type: 'catch', targetId: vuln.id });
           }
