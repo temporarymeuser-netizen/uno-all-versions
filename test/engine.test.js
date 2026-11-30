@@ -401,3 +401,40 @@ test('Classic 修正驗證：AI 有同色牌不亂出 +4、2 張無可出牌不�
   assert.equal(g.phase, 'over');
   assert.equal(p1.hand.length, p1Before + 2);
 });
+
+test('跨模式修正驗證：Attack 發牌機直接結束回合、Discard All 剩 1 張觸發 UNO、Party 僅數字牌可搶出', () => {
+  // 1. Attack 按發牌機即使噴到可出牌也立即換下一位（playAfterDraw: false）
+  const gAtk = new GameEngine({ mode: MODES.attack, players: makePlayers(3), seed: 30 });
+  gAtk.start();
+  const a0 = gAtk.currentPlayer();
+  assert.equal(gAtk.handle(a0.id, { type: 'draw' }).ok, true);
+  assert.equal(gAtk.turn.hasDrawn, false);
+  assert.notEqual(gAtk.currentPlayer().id, a0.id);
+
+  // 2. No Mercy 打出 Discard All 一口氣丟光同色牌後若剛好剩 1 張他色牌，應啟動 UNO 緩衝窗
+  const clock = makeClock();
+  const gNm = new GameEngine({ mode: MODES.noMercy, players: makePlayers(3), seed: 31, now: clock });
+  gNm.start();
+  const n0 = gNm.currentPlayer();
+  const col = gNm.activeColor;
+  const otherCol = col === 'red' ? 'blue' : 'red';
+  n0.hand = [
+    { id: 'da', light: F(col, 'discardAll'), dark: null },
+    { id: 's1', light: F(col, '2'), dark: null },
+    { id: 's2', light: F(col, '7'), dark: null },
+    { id: 'rem', light: F(otherCol, '4'), dark: null },
+  ];
+  assert.equal(gNm.handle(n0.id, { type: 'play', cardId: 'da' }).ok, true);
+  assert.equal(n0.hand.length, 1);
+  assert.ok(n0.unoVulnerableUntil > clock());
+
+  // 3. Party 同牌搶出：同色同數字可搶出，同色同功能牌（skip）不可搶出
+  const gPt = new GameEngine({ mode: MODES.party, players: makePlayers(3), seed: 32 });
+  gPt.start();
+  const nonTurn = gPt.players[gPt.nextIndex(gPt.current, 1)];
+  gPt.discard.push({ id: 'topNum', light: F('red', '6'), dark: null });
+  gPt.activeColor = 'red';
+  assert.equal(gPt.canJumpIn(nonTurn, { id: 'j1', light: F('red', '6'), dark: null }), true);
+  gPt.discard.push({ id: 'topSk', light: F('red', 'skip'), dark: null });
+  assert.equal(gPt.canJumpIn(nonTurn, { id: 'j2', light: F('red', 'skip'), dark: null }), false);
+});

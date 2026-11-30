@@ -10,8 +10,10 @@ function buildFaceEl(face, roleClass, isDarkSide = false) {
   const meta = VALUE_META[face.value] || { glyph: face.value, corner: face.value, sub: '' };
   el.className = `face ${roleClass} c-${face.color}${isDarkSide && face.color === 'wild' ? ' dark-wild' : ''}`;
   const flexRibbon = face.color2 ? `<span class="flex-color2 c-${face.color2}" title="雙色彈性牌"></span>` : '';
+  const powerBadge = face.flipPower ? `<span class="power-flip-ico" title="打出可翻轉自身能力牌">⟳</span>` : '';
   el.innerHTML = `
     ${flexRibbon}
+    ${powerBadge}
     <span class="corner tl">${meta.corner}</span>
     <div class="face-oval"></div>
     <div class="face-center">

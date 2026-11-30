@@ -93,6 +93,7 @@ export const builtinEffects = {
     g.discard.splice(g.discard.length - 1, 0, ...removed);
     g.emit('discardAll', { playerId: p.id, cards: removed.map((c) => ({ id: c.id, light: { ...c.light }, dark: c.dark ? { ...c.dark } : null })) });
     g.emit('fx', { kind: 'discardAll', playerId: p.id, count: removed.length });
+    g.handleUnoAfterPlay(p, false);
   },
 
   /** Flip：全場翻面 */

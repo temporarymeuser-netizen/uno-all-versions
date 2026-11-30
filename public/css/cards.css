@@ -178,6 +178,25 @@
 .flex-color2.c-green  { background: #22c55e; }
 .flex-color2.c-blue   { background: #3b82f6; }
 
+/* Flex 數字牌翻轉能力牌小圖示 */
+.power-flip-ico {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #22c55e, #ef4444);
+  border: 1.5px solid #fff;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
 /* 各種尺寸（仿官方手遊大比例對手／隊友牌） */
 .card.card-opp { --card-w: 58px; --card-h: 87px; }
 .card.card-opp .face { border-width: 3px; border-radius: 9px; }

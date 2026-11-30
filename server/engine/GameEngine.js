@@ -5,7 +5,7 @@
  * - 所有對外操作都經過 handle(playerId, intent)，伺服器說了算
  */
 import { createRng, shuffle, randomId } from './rng.js';
-import { face as faceOf, isWild, sameFace, publicCard, LIGHT_COLORS } from './Card.js';
+import { face as faceOf, isWild, isNumber, sameFace, publicCard, LIGHT_COLORS } from './Card.js';
 import { builtinEffects, builtinPending } from './effects.js';
 import { TeamManager } from './TeamManager.js';
 
@@ -120,6 +120,7 @@ export class GameEngine {
     if (this.pending || this.liar || this.stack || this.declaredTop) return false;
     if (this.players[this.current] === p) return false;
     const f = faceOf(card, this.side);
+    if (this.mode.numberOnlyJumpIn && !isNumber(f)) return false;
     const top = this.topFace();
     return !!top && !isWild(f) && f.color === top.color && f.value === top.value;
   }
@@ -598,7 +599,7 @@ const INTENTS = {
     if (this.checkWinner()) return;
     if (p.eliminated) { this.advanceFrom(idx); return; }
     const last = cards[cards.length - 1];
-    if (last && this.canPlayCard(p, last)) {
+    if (this.mode.playAfterDraw !== false && last && this.canPlayCard(p, last)) {
       this.turn.hasDrawn = true;
       this.turn.drawnCardId = last.id;
       this.turn.deadline = Math.max(this.turn.deadline, this.now() + 10000);

@@ -188,7 +188,7 @@ export function renderTable(state) {
   topCards.forEach((c, idx) => {
     const el = createCardEl(c, { side: state.side, size: 'md' });
     const isTop = idx === topCards.length - 1;
-    const f = state.side === 'dark' && c.dark ? c.dark : c.light;
+    const f = isTop ? state.topFace : (state.side === 'dark' && c.dark ? c.dark : c.light);
     if (isTop && f?.color === 'wild' && state.activeColor && state.mode.usesColor) {
       el.classList.add(`chosen-${state.activeColor}`);
     }

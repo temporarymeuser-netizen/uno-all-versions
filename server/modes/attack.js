@@ -36,6 +36,7 @@ export default extendMode(baseMode, {
   badge: '發牌機',
   accent: '#14b8a6',
   hasLauncher: true,
+  playAfterDraw: false,
   defaults: {
     challenge4: false,
     drawUntilPlayable: false,

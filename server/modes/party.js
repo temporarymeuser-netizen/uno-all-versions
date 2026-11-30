@@ -9,6 +9,7 @@ export default extendMode(baseMode, {
   accent: '#6366f1',
   minPlayers: 2,
   maxPlayers: 12,
+  numberOnlyJumpIn: true,
   defaults: {
     jumpIn: true,
     challenge4: false,
