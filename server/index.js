@@ -12,7 +12,8 @@ const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 export function createServer() {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.static(PUBLIC_DIR, { maxAge: '1h' }));
+  app.use('/assets', express.static(path.join(PUBLIC_DIR, 'assets'), { maxAge: '7d' }));
+  app.use(express.static(PUBLIC_DIR, { maxAge: 0, etag: true }));
   app.get('/health', (_, res) => res.json({ ok: true }));
 
   const server = http.createServer(app);
