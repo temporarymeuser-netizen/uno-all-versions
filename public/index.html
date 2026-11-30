@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>UNO 全版本多人連線</title>
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/themes.css" />
+  <link rel="stylesheet" href="/css/lobby.css" />
+  <link rel="stylesheet" href="/css/cards.css" />
+  <link rel="stylesheet" href="/css/table.css" />
+  <link rel="stylesheet" href="/css/hand.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body data-side="light" data-color="red">
+  <div id="app">
+    <!-- 入口畫面 -->
+    <section id="view-entry" class="view active">
+      <div class="entry-bg-cards" aria-hidden="true">
+        <div class="deco-card c-red">7</div>
+        <div class="deco-card c-blue">+4</div>
+        <div class="deco-card c-yellow">⇄</div>
+        <div class="deco-card c-green">⊘</div>
+      </div>
+      <div class="entry-card glass">
+        <div class="brand">
+          <div class="brand-oval"><span>UNO</span></div>
+          <p class="brand-sub">全版本多人連線・模組化規則引擎</p>
+        </div>
+
+        <div class="field">
+          <label for="input-name">你的暱稱</label>
+          <input id="input-name" type="text" maxlength="14" placeholder="輸入暱稱（例如：艾文）" autocomplete="nickname" />
+        </div>
+
+        <div id="entry-default-actions" class="entry-actions">
+          <button id="btn-create" class="btn btn-primary btn-lg">建立新房間</button>
+          <div class="divider"><span>或加入好友房間</span></div>
+          <div class="join-row">
+            <input id="input-code" type="text" maxlength="4" placeholder="4 碼房號" autocomplete="off" />
+            <button id="btn-join" class="btn btn-secondary">加入</button>
+          </div>
+        </div>
+
+        <div id="entry-invite-actions" class="entry-actions hidden">
+          <div class="invite-banner">你受邀加入房間 <strong id="invite-code-label">----</strong></div>
+          <button id="btn-join-invite" class="btn btn-primary btn-lg">進入房間</button>
+          <button id="btn-cancel-invite" class="btn btn-ghost">改為建立新房間</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 房間大廳 -->
+    <section id="view-lobby" class="view">
+      <header class="lobby-header glass">
+        <div class="lobby-title">
+          <button id="btn-leave-lobby" class="icon-btn" title="離開房間">←</button>
+          <div>
+            <div class="room-code-row">
+              <span class="label-sm">房間代碼</span>
+              <strong id="lobby-code" class="room-code">----</strong>
+              <button id="btn-copy-link" class="btn btn-chip">複製邀請連結</button>
+            </div>
+          </div>
+        </div>
+        <div class="lobby-header-right">
+          <button id="btn-scene-lobby" class="icon-btn scene-toggle" title="切換牌桌場景">🎨</button>
+          <button id="btn-sound-lobby" class="icon-btn sound-toggle" title="音效開關">🔊</button>
+        </div>
+      </header>
+
+      <main class="lobby-grid">
+        <!-- 左：玩家座位與組隊 -->
+        <section class="lobby-panel glass">
+          <div class="panel-head">
+            <h2>玩家座位 <span id="lobby-seat-count" class="badge">0/10</span></h2>
+            <div class="panel-actions" style="display:flex;align-items:center;gap:6px;">
+              <select id="select-bot-level" class="select-sm host-only-input" title="AI 機器人強度">
+                <option value="easy">AI：🌱 簡單</option>
+                <option value="normal" selected>AI：⚔️ 普通</option>
+                <option value="hard">AI：🔥 困難</option>
+              </select>
+              <button id="btn-add-bot" class="btn btn-secondary btn-sm host-only">+ 加入 AI 機器人</button>
+            </div>
+          </div>
+
+          <div class="team-bar">
+            <label class="switch">
+              <input id="toggle-teams" type="checkbox" class="host-only-input" />
+              <span class="slider"></span>
+              <span>組隊模式（隊友互看手牌・傳牌）</span>
+            </label>
+            <select id="select-team-count" class="select-sm host-only-input hidden">
+              <option value="2">2 隊（2v2 / 3v3）</option>
+              <option value="3">3 隊</option>
+              <option value="4">4 隊</option>
+            </select>
+          </div>
+
+          <div id="lobby-seats" class="seats-list"></div>
+          <p class="hint-text host-only">提示：點擊「↑ / ↓」可調整座位順序，組隊模式會交錯分隊讓隊友坐對面。</p>
+        </section>
+
+        <!-- 右：模式選擇與進階規則 -->
+        <section class="lobby-panel glass">
+          <div class="panel-head">
+            <h2>選擇遊戲版本</h2>
+            <span id="lobby-mode-badge" class="badge badge-accent">UNO 經典版</span>
+          </div>
+
+          <div id="lobby-modes" class="modes-grid"></div>
+
+          <div class="options-box">
+            <h3>規則微調</h3>
+            <div id="lobby-options" class="options-grid"></div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="lobby-footer glass">
+        <div id="lobby-status-text" class="lobby-status">等待房主開始遊戲…</div>
+        <button id="btn-start-game" class="btn btn-primary btn-lg host-only">開始遊戲</button>
+      </footer>
+    </section>
+
+    <!-- 遊戲牌桌 -->
+    <section id="view-table" class="view">
+      <!-- 頂部 HUD -->
+      <header class="table-hud">
+        <div class="hud-left">
+          <span id="hud-mode" class="hud-pill">UNO 經典版</span>
+          <span id="hud-side" class="hud-pill hidden">淺面</span>
+          <span id="hud-room" class="hud-pill muted">#----</span>
+        </div>
+        <div class="hud-right">
+          <button id="btn-scene-table" class="icon-btn scene-toggle" title="切換牌桌場景">🎨</button>
+          <button id="btn-rules-quick" class="icon-btn" title="本模式規則">?</button>
+          <button id="btn-sound-table" class="icon-btn sound-toggle" title="音效開關">🔊</button>
+          <button id="btn-back-lobby" class="icon-btn host-only" title="返回大廳">⌂</button>
+        </div>
+      </header>
+
+      <!-- 牌桌本體 -->
+      <div id="table-stage" class="table-stage">
+        <div id="table-ambient" class="table-ambient"></div>
+
+        <!-- 對手座位層 -->
+        <div id="seats-layer" class="seats-layer"></div>
+
+        <!-- 中央牌堆與發光流線雙弧方向環 -->
+        <div id="center-arena" class="center-arena">
+          <div id="direction-ring" class="direction-ring cw">
+            <svg class="ring-svg" viewBox="0 0 360 280" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="arcGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="var(--active-glow)" stop-opacity="0" />
+                  <stop offset="55%" stop-color="var(--active-glow)" stop-opacity="0.72" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0.98" />
+                </linearGradient>
+                <linearGradient id="arcGrad2" x1="100%" y1="0%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="var(--active-glow)" stop-opacity="0" />
+                  <stop offset="55%" stop-color="var(--active-glow)" stop-opacity="0.72" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0.98" />
+                </linearGradient>
+              </defs>
+              <!-- 上半弧流線箭頭 -->
+              <path d="M 48 158 A 136 104 0 0 1 206 34" stroke="url(#arcGrad1)" stroke-width="11" stroke-linecap="round" />
+              <polygon points="228,36 196,17 201,50" fill="#ffffff" opacity="0.95" />
+              <!-- 下半弧流線箭頭 -->
+              <path d="M 312 122 A 136 104 0 0 1 154 246" stroke="url(#arcGrad2)" stroke-width="11" stroke-linecap="round" />
+              <polygon points="132,244 164,263 159,230" fill="#ffffff" opacity="0.95" />
+              <!-- 星光微粒 -->
+              <circle cx="90" cy="64" r="3" fill="#fff" opacity="0.9" />
+              <circle cx="274" cy="214" r="3" fill="#fff" opacity="0.9" />
+              <circle cx="150" cy="36" r="2" fill="#fff" opacity="0.8" />
+              <circle cx="212" cy="244" r="2" fill="#fff" opacity="0.8" />
+            </svg>
+          </div>
+
+          <div id="center-status" class="center-status">
+            <span id="active-color-dot" class="color-dot"></span>
+            <span id="active-color-label">紅色</span>
+            <span id="stack-badge" class="stack-badge hidden">+0</span>
+          </div>
+
+          <div class="piles-row">
+            <!-- 牌庫 -->
+            <button id="draw-pile" class="pile draw-pile" title="抽牌">
+              <div class="pile-stack"></div>
+              <div class="card card-back">
+                <div class="card-inner">
+                  <div class="face face-back"><span class="uno-mark">UNO</span></div>
+                </div>
+              </div>
+              <span id="draw-count" class="pile-count">0</span>
+              <span id="draw-hint" class="draw-hint hidden">抽牌</span>
+            </button>
+
+            <!-- 棄牌堆 -->
+            <div id="discard-pile" class="pile discard-pile">
+              <div id="discard-cards" class="discard-cards"></div>
+              <div id="declared-banner" class="declared-banner hidden">
+                <span class="decl-tag">宣告</span>
+                <span id="declared-text">紅 5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Liar 抓包浮動列（不阻塞回合） -->
+        <div id="liar-bar" class="liar-bar glass hidden">
+          <div class="liar-bar-info">
+            <span id="liar-bar-text">玩家 蓋牌宣告了 紅 5</span>
+            <div class="liar-timer-track"><div id="liar-timer-fill" class="liar-timer-fill"></div></div>
+          </div>
+          <div class="liar-bar-actions">
+            <button id="btn-liar-challenge" class="btn btn-danger btn-sm">抓包！</button>
+            <button id="btn-liar-believe" class="btn btn-ghost btn-sm">相信</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下方自己手牌與動作列 -->
+      <section id="player-dock" class="player-dock">
+        <div id="turn-banner" class="turn-banner hidden"><span>✨ 輪到你出牌！</span></div>
+        <div class="dock-controls">
+          <div class="my-status">
+            <div id="my-avatar-ring" class="my-avatar-ring">
+              <svg class="ring-timer-svg" viewBox="0 0 64 64" aria-hidden="true">
+                <circle class="ring-track" cx="32" cy="32" r="29" />
+                <circle id="my-ring-progress" class="ring-progress" cx="32" cy="32" r="29" />
+              </svg>
+              <div id="my-avatar-img" class="my-avatar-img"></div>
+              <span id="my-timer-sec" class="my-timer-sec hidden">30</span>
+            </div>
+            <div class="my-meta">
+              <span id="my-name-label" class="my-name-label">你</span>
+              <span id="my-turn-pill" class="turn-pill">等待中</span>
+            </div>
+          </div>
+          <div class="dock-buttons">
+            <button id="btn-emote" class="btn-chat-orb" title="表情與對話">
+              <span class="chat-orb-ico">😊</span>
+              <span class="chat-orb-lbl">對話</span>
+            </button>
+            <button id="btn-pass-turn" class="btn btn-secondary btn-sm hidden">結束回合</button>
+            <button id="btn-flex-power" class="btn btn-sm hidden">⚡ 彈性能力</button>
+            <button id="btn-facedown-toggle" class="btn btn-accent btn-sm hidden">蓋牌吹牛：關</button>
+            <button id="btn-teampass-toggle" class="btn btn-info btn-sm hidden">傳牌給隊友 (3)</button>
+            <button id="btn-uno" class="btn btn-uno" disabled><span>UNO</span></button>
+          </div>
+        </div>
+        <!-- 表情與快捷對話彈出面板 -->
+        <div id="emote-popover" class="emote-popover glass hidden">
+          <div class="emote-tabs">
+            <button class="emote-tab active" data-tab="emoji">😄 表情挑釁</button>
+            <button class="emote-tab" data-tab="phrase">💬 快捷語錄</button>
+          </div>
+          <div id="emote-grid" class="emote-grid"></div>
+          <div id="phrase-list" class="phrase-list hidden"></div>
+          <form id="emote-custom-form" class="emote-custom-form">
+            <input id="emote-custom-input" type="text" maxlength="24" placeholder="輸入短訊（最多 24 字）…" autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">送出</button>
+          </form>
+        </div>
+        <div id="hand-container" class="hand-container">
+          <div id="hand-fan" class="hand-fan"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 飛行動畫、表情氣泡與全螢幕特效層 -->
+    <div id="anim-layer" class="anim-layer" aria-hidden="true"></div>
+    <div id="bubble-layer" class="bubble-layer" aria-hidden="true"></div>
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+    <!-- 互動彈窗層（選色、選目標、+4 質疑、Liar 宣告、隊友手牌、勝敗結算） -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div id="modal-box" class="modal-box glass"></div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast-stack" class="toast-stack"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

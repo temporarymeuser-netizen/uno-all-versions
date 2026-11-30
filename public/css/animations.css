@@ -1,0 +1,126 @@
+.anim-layer, .fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.anim-layer { z-index: 60; }
+.fx-layer { z-index: 70; display: flex; align-items: center; justify-content: center; }
+
+.flying-card {
+  position: fixed;
+  left: 0;
+  top: 0;
+  margin: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  z-index: 65;
+}
+
+/* 全螢幕特效文字與光爆 */
+.fx-burst {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 42px;
+  border-radius: 28px;
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.72));
+  border: 2px solid var(--fx-color, #facc15);
+  box-shadow: 0 0 60px var(--fx-color, #facc15), 0 20px 50px rgba(0,0,0,0.6);
+  animation: fxPop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.fx-big {
+  font-size: clamp(44px, 9vw, 84px);
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 2px;
+  text-shadow: 0 4px 0 rgba(0,0,0,0.45), 0 0 26px var(--fx-color, #facc15);
+  line-height: 1;
+}
+.fx-sub {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #f8fafc;
+  opacity: 0.92;
+}
+
+.fx-flip-wave {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.65), rgba(6, 182, 212, 0.25) 55%, transparent 75%);
+  animation: flipWave 0.85s ease-out forwards;
+}
+
+.shake-screen {
+  animation: screenShake 0.42s ease-in-out;
+}
+
+.confetti-piece {
+  position: fixed;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  top: -20px;
+  animation: confettiFall var(--dur, 2.8s) linear forwards;
+}
+
+@keyframes spinCW  { from { transform: rotate(0deg); }   to { transform: rotate(360deg); } }
+@keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn   { from { opacity: 0; transform: scale(0.9) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0) rotate(-14deg); }
+  50% { transform: translateY(-16px) rotate(-8deg); }
+}
+@keyframes pulseFast {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+@keyframes unoPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5); }
+  50% { transform: scale(1.09); box-shadow: 0 0 32px rgba(250, 204, 21, 0.9); }
+}
+@keyframes fxPop {
+  0%   { opacity: 0; transform: scale(0.4) rotate(-6deg); }
+  20%  { opacity: 1; transform: scale(1.08) rotate(2deg); }
+  75%  { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1.18) translateY(-18px); }
+}
+@keyframes flipWave {
+  0%   { opacity: 0; transform: scale(0.2); }
+  40%  { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+@keyframes screenShake {
+  0%, 100% { transform: translate3d(0,0,0); }
+  20% { transform: translate3d(-7px, 4px, 0); }
+  40% { transform: translate3d(7px, -4px, 0); }
+  60% { transform: translate3d(-5px, -3px, 0); }
+  80% { transform: translate3d(5px, 3px, 0); }
+}
+@keyframes confettiFall {
+  to { transform: translateY(110vh) rotate(720deg); opacity: 0.9; }
+}
+@keyframes bubblePop {
+  0%   { opacity: 0; transform: translate(-50%, -60%) scale(0.45); }
+  100% { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+}
+@keyframes emoteWiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-14deg) scale(1.16); }
+  75% { transform: rotate(14deg) scale(1.16); }
+}
+@keyframes turnBannerSweep {
+  0%   { opacity: 0; transform: translateX(-50%) scale(0.75) translateY(10px); }
+  18%  { opacity: 1; transform: translateX(-50%) scale(1.04) translateY(0); }
+  78%  { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) scale(0.96) translateY(-10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-glow, .ring-arrows, .deco-card, .btn-uno.ready { animation: none !important; }
+  .card-inner, .hand-slot { transition-duration: 0.08s !important; }
+}

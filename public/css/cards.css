@@ -1,0 +1,189 @@
+/* 官方手遊級高光立體 UNO 卡牌（支援 3D Flip 雙面） */
+.card {
+  --card-w: 88px;
+  --card-h: 132px;
+  width: var(--card-w);
+  height: var(--card-h);
+  perspective: 900px;
+  position: relative;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 14px;
+}
+
+.card.show-back .card-inner {
+  transform: rotateY(180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  border: 5px solid #ffffff;
+  box-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.42),
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 卡面高光玻璃反光 */
+.face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 38%, transparent 48%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.face-back {
+  transform: rotateY(180deg);
+  background: radial-gradient(circle at 35% 25%, #27272a, #09090b 78%);
+}
+.card.card-back .face-back {
+  transform: none;
+}
+
+.uno-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88%;
+  height: 56%;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f43f5e, #dc2626 55%, #991b1b);
+  transform: rotate(-28deg);
+  color: #fde047;
+  font-weight: 900;
+  font-style: italic;
+  font-size: calc(var(--card-w) * 0.3);
+  letter-spacing: 0.5px;
+  -webkit-text-stroke: 1.5px #111827;
+  text-shadow: -2px 3px 0 #7f1d1d, -3px 5px 8px rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.35), 0 3px 10px rgba(0, 0, 0, 0.55);
+}
+
+/* 卡面鮮豔高飽和色系 */
+.face.c-red    { background: linear-gradient(155deg, #fb3b52, #dc1838 62%, #b91c1c); }
+.face.c-yellow { background: linear-gradient(155deg, #fde047, #f5b800 62%, #d97706); }
+.face.c-green  { background: linear-gradient(155deg, #4ade80, #16a34a 62%, #15803d); }
+.face.c-blue   { background: linear-gradient(155deg, #38bdf8, #2563eb 58%, #1e40af); }
+.face.c-pink   { background: linear-gradient(155deg, #f472b6, #db2777 62%, #9d174d); }
+.face.c-teal   { background: linear-gradient(155deg, #22d3ee, #0891b2 62%, #0e7490); }
+.face.c-orange { background: linear-gradient(155deg, #fb923c, #ea580c 62%, #c2410c); }
+.face.c-purple { background: linear-gradient(155deg, #c084fc, #7e22ce 62%, #581c87); }
+.face.c-wild   { background: linear-gradient(155deg, #1f2937, #090d16 80%); }
+
+/* 官方空心斜白橢圓線框（非實心白底） */
+.face-oval {
+  position: absolute;
+  width: 82%;
+  height: 76%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 4px solid rgba(255, 255, 255, 0.94);
+  transform: rotate(-25deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22), inset 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+.face.c-wild .face-oval {
+  background: conic-gradient(from -25deg, #ef4444 0 90deg, #3b82f6 90deg 180deg, #22c55e 180deg 270deg, #facc15 270deg 360deg);
+  border: 4px solid #ffffff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+}
+.face.c-wild.dark-wild .face-oval {
+  background: conic-gradient(from -25deg, #ec4899 0 90deg, #06b6d4 90deg 180deg, #f97316 180deg 270deg, #9333ea 270deg 360deg);
+}
+
+/* 官方立體黑邊陰影白色大字 */
+.face-center {
+  position: relative;
+  z-index: 2;
+  font-size: calc(var(--card-w) * 0.5);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  color: #ffffff;
+  -webkit-text-stroke: 2.2px #0f172a;
+  paint-order: stroke fill;
+  text-shadow: -3px 4px 0 #0f172a, -4px 6px 8px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.face-sub {
+  font-size: calc(var(--card-w) * 0.13);
+  font-weight: 900;
+  font-style: normal;
+  margin-top: 2px;
+  letter-spacing: 0.4px;
+  -webkit-text-stroke: 0.8px #0f172a;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.corner {
+  position: absolute;
+  z-index: 3;
+  font-size: calc(var(--card-w) * 0.21);
+  font-weight: 900;
+  font-style: italic;
+  color: #ffffff;
+  -webkit-text-stroke: 1.3px #0f172a;
+  paint-order: stroke fill;
+  text-shadow: -1.5px 2px 0 #0f172a;
+  line-height: 1;
+}
+.corner.tl { top: 5px; left: 6px; }
+.corner.br { bottom: 5px; right: 6px; transform: rotate(180deg); }
+
+/* Flex 雙色彈性牌角標 */
+.flex-color2 {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 34%;
+  height: 24%;
+  border-bottom-left-radius: 100%;
+  border-left: 2.5px solid #fff;
+  border-bottom: 2.5px solid #fff;
+  z-index: 3;
+}
+.flex-color2.c-red    { background: #ef4444; }
+.flex-color2.c-yellow { background: #facc15; }
+.flex-color2.c-green  { background: #22c55e; }
+.flex-color2.c-blue   { background: #3b82f6; }
+
+/* 各種尺寸（仿官方手遊大比例對手／隊友牌） */
+.card.card-opp { --card-w: 58px; --card-h: 87px; }
+.card.card-opp .face { border-width: 3px; border-radius: 9px; }
+.card.card-opp .face-oval { border-width: 2.5px; }
+.card.card-opp .face-center { -webkit-text-stroke: 1.4px #0f172a; text-shadow: -1.5px 2px 0 #0f172a; }
+.card.card-opp .corner { font-size: 11px; top: 3px; left: 4px; -webkit-text-stroke: 0.9px #0f172a; }
+.card.card-opp .corner.br { bottom: 3px; right: 4px; }
+
+.card.card-mate { --card-w: 66px; --card-h: 99px; }
+.card.card-mate .face { border-width: 3.5px; border-radius: 10px; }
+.card.card-mate .face-oval { border-width: 3px; }
+.card.card-mate .face-center { -webkit-text-stroke: 1.7px #0f172a; text-shadow: -2px 3px 0 #0f172a; }
+.card.card-mate .corner { font-size: 13px; top: 4px; left: 5px; -webkit-text-stroke: 1px #0f172a; }
+.card.card-mate .corner.br { bottom: 4px; right: 5px; }
+
+.card.card-sm { --card-w: 80px; --card-h: 120px; }
+.card.card-sm .face { border-width: 4px; border-radius: 12px; }
+
+.card.card-md { --card-w: 96px; --card-h: 144px; }

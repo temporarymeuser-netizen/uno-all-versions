@@ -1,0 +1,62 @@
+:root {
+  --bg-base: #1d5c2b;
+  --table-felt: url("/assets/table-light.jpg") center / cover no-repeat, radial-gradient(ellipse at 50% 44%, #4ade80 0%, #15803d 55%, #0b3b24 100%);
+  --glass-bg: rgba(15, 23, 42, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --text: #f8fafc;
+  --text-muted: #cbd5e1;
+
+  /* 淺面 UNO 色彩 */
+  --c-red: #e11d48;
+  --c-red-2: #9f1239;
+  --c-yellow: #eab308;
+  --c-yellow-2: #a16207;
+  --c-green: #16a34a;
+  --c-green-2: #15803d;
+  --c-blue: #2563eb;
+  --c-blue-2: #1d4ed8;
+
+  /* 深面 Flip 色彩 */
+  --c-pink: #ec4899;
+  --c-pink-2: #9d174d;
+  --c-teal: #06b6d4;
+  --c-teal-2: #0e7490;
+  --c-orange: #f97316;
+  --c-orange-2: #c2410c;
+  --c-purple: #9333ea;
+  --c-purple-2: #581c87;
+
+  /* 隊伍色 */
+  --team-0: #f43f5e;
+  --team-1: #38bdf8;
+  --team-2: #4ade80;
+  --team-3: #facc15;
+
+  --active-glow: #e11d48;
+}
+
+/* 6 款官方手遊風格牌桌場景 */
+body[data-scene="picnic"]    { --table-felt: url("/assets/table-light.jpg") center / cover no-repeat, radial-gradient(ellipse at 50% 44%, #4ade80 0%, #15803d 55%, #0b3b24 100%); }
+body[data-scene="beach"]     { --table-felt: url("/assets/table-beach.jpg") center / cover no-repeat, radial-gradient(ellipse at 50% 44%, #38bdf8 0%, #0284c7 55%, #0c4a6e 100%); }
+body[data-scene="casino"]    { --table-felt: url("/assets/table-casino.jpg") center / cover no-repeat, radial-gradient(ellipse at 50% 44%, #15803d 0%, #064e3b 55%, #022c22 100%); }
+body[data-scene="pirate"]    { --table-felt: url("/assets/table-pirate.jpg") center / cover no-repeat, radial-gradient(ellipse at 50% 44%, #b45309 0%, #78350f 55%, #451a03 100%); }
+body[data-scene="sakura"]    { --table-felt: url("/assets/table-sakura.jpg") center / cover no-repeat, radial-gradient(ellipse at 50% 44%, #f472b6 0%, #be185d 55%, #4c0519 100%); }
+body[data-scene="starlight"] { --table-felt: url("/assets/table-dark.jpg") center / cover no-repeat, radial-gradient(ellipse at 50% 44%, #2c0d45 0%, #150526 52%, #07020f 100%); }
+
+/* Flip 深面暗黑霓虹主題（優先於一般場景） */
+body[data-side="dark"] {
+  --bg-base: #0a0314;
+  --table-felt: url("/assets/table-dark.jpg") center / cover no-repeat, radial-gradient(ellipse at 50% 44%, #2c0d45 0%, #150526 52%, #07020f 100%);
+  --glass-bg: rgba(22, 9, 38, 0.8);
+  --glass-border: rgba(216, 180, 254, 0.25);
+}
+
+body[data-color="red"]    { --active-glow: #fb7185; }
+body[data-color="yellow"] { --active-glow: #facc15; }
+body[data-color="green"]  { --active-glow: #4ade80; }
+body[data-color="blue"]   { --active-glow: #60a5fa; }
+body[data-color="pink"]   { --active-glow: #f472b6; }
+body[data-color="teal"]   { --active-glow: #22d3ee; }
+body[data-color="orange"] { --active-glow: #fb923c; }
+body[data-color="purple"] { --active-glow: #c084fc; }
+body[data-color="wild"]   { --active-glow: #fbbf24; }
