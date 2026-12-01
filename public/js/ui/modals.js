@@ -318,7 +318,7 @@ export function showRulesModal(modeId, modeName) {
 }
 
 /** 勝敗結算彈窗 */
-export function showResultsModal(state, isHost, { onPlayAgain, onBackLobby }) {
+export function showResultsModal(state, isHost, { onPlayAgain, onBackLobby, onLeaveRoom }) {
   const w = state.winner;
   const title = w?.team != null
     ? `🏆 ${TEAM_NAMES[w.team]} 獲勝！`
@@ -339,14 +339,16 @@ export function showResultsModal(state, isHost, { onPlayAgain, onBackLobby }) {
            </tr>`).join('')}
        </tbody>
      </table>
-     <div style="display:flex;gap:10px;justify-content:flex-end;">
+     <div style="display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;">
        ${isHost
          ? `<button id="res-lobby" class="btn btn-secondary">返回大廳</button>
             <button id="res-again" class="btn btn-primary">再來一局</button>`
-         : `<span class="hint-text">等待房主開新局或返回大廳…</span>`}
+         : `<span class="hint-text" style="margin-right:auto;">等待房主開新局或返回大廳…</span>
+            <button id="res-leave" class="btn btn-ghost">離開房間</button>`}
      </div>`,
     { closeable: false },
   );
-  box.querySelector('#res-lobby')?.addEventListener('click', () => { closeModal(); onBackLobby(); });
-  box.querySelector('#res-again')?.addEventListener('click', () => { closeModal(); onPlayAgain(); });
+  box.querySelector('#res-lobby')?.addEventListener('click', () => { onBackLobby?.(); });
+  box.querySelector('#res-again')?.addEventListener('click', () => { onPlayAgain?.(); });
+  box.querySelector('#res-leave')?.addEventListener('click', () => { onLeaveRoom?.(); });
 }

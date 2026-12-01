@@ -251,18 +251,29 @@ export function renderTable(state) {
     closeModal();
   }
 
-  // 結算畫面
+  // 結算畫面（支援房主中途離線轉移後新房主即時出現「再來一局／返回大廳」按鈕，非房主亦可隨時離開）
   if (state.phase === 'over' && state.winner) {
-    const key = `${state.version}:${state.winner.by}`;
+    const key = `${state.version}:${state.winner.by}:${isHost}`;
     if (lastResultsKey !== key) {
       lastResultsKey = key;
       showResultsModal(state, isHost, {
         onPlayAgain: () => net.call('room:start'),
         onBackLobby: () => net.call('room:backToLobby'),
+        onLeaveRoom: async () => {
+          await net.call('room:leave');
+          store.lobby = null;
+          store.game = null;
+          store.seq = 0;
+          store.saveRoom('');
+          history.replaceState(null, '', '/');
+          closeModal();
+          document.querySelectorAll('.view').forEach((el) => el.classList.toggle('active', el.id === 'view-entry'));
+        },
       });
     }
-  } else {
+  } else if (lastResultsKey !== null) {
     lastResultsKey = null;
+    if (!needMyPending) closeModal();
   }
 }
 
@@ -360,8 +371,10 @@ function renderSeats(state) {
     const countClass = p.count === 1 ? 'uno-warn' : (state.mercyLimit && p.count >= state.mercyLimit - 5 ? 'danger' : '');
     const pow = state.extras?.power?.[p.id];
     const isLinked = state.extras?.linked?.includes(p.id);
+    const lobbySeat = store.lobby?.seats?.find((s) => s.id === p.id);
+    const isOffline = lobbySeat && !lobbySeat.isBot && !lobbySeat.connected;
     const subParts = [
-      p.isBot && !isMobile && n < 7 ? 'AI' : null,
+      isOffline ? '離線·AI代打' : (p.isBot && !isMobile && n < 7 ? 'AI' : null),
       p.team != null ? `<span class="team-dot t${p.team}"></span>${mobileCrowd && n >= 7 ? '' : TEAM_NAMES[p.team]}` : null,
       pow ? `<span class="power-dot ${pow}" title="能力牌"></span>` : null,
       isLinked ? (mobileCrowd ? '🔗' : '🔗綁定') : null,

@@ -65,11 +65,25 @@ export class Room {
     const cleanName = String(name || '玩家').trim().slice(0, 14) || '玩家';
     const existing = this.seatByToken(token);
     if (existing) {
+      if (existing.socketId && existing.socketId !== socketId) {
+        this.io.to(existing.socketId).emit('room:kicked', { reason: '你的座位已在另一個視窗重新連線' });
+      }
       existing.socketId = socketId;
       existing.connected = true;
+      existing.left = false;
       if (cleanName && cleanName !== '玩家') existing.name = cleanName;
+      const curHost = this.seatById(this.hostId);
+      if (!curHost || curHost.isBot || !curHost.connected) {
+        this.hostId = existing.id;
+      }
       this.broadcastLobby();
-      if (this.engine) this.sendFullStateTo(existing);
+      if (this.engine) {
+        this.sendFullStateTo(existing);
+        if (this.engine.phase === 'playing') {
+          this.bots.scheduledVersion = -1;
+          this.bots.schedule();
+        }
+      }
       return { ok: true, seat: existing, reconnected: true };
     }
     if (this.engine && this.engine.phase === 'playing') {
@@ -81,11 +95,12 @@ export class Room {
     }
     const id = `u_${Math.random().toString(36).slice(2, 9)}`;
     const seat = {
-      id, token, name: cleanName, isBot: false, socketId, connected: true,
+      id, token, name: cleanName, isBot: false, socketId, connected: true, left: false,
       avatarHue: Math.floor(Math.random() * 360),
     };
     this.seats.push(seat);
-    if (!this.hostId) this.hostId = seat.id;
+    const curHost = this.seatById(this.hostId);
+    if (!curHost || curHost.isBot || !curHost.connected) this.hostId = seat.id;
     this.broadcastLobby();
     return { ok: true, seat, reconnected: false };
   }
@@ -96,7 +111,7 @@ export class Room {
     seat.connected = false;
     seat.socketId = null;
     this.touch();
-    // 大廳中若房主離線，轉交給下一位在線真人
+    // 若房主離線，轉交給下一位在線真人
     if (seat.id === this.hostId) {
       const nextHost = this.seats.find((s) => !s.isBot && s.connected);
       if (nextHost) this.hostId = nextHost.id;
@@ -112,10 +127,15 @@ export class Room {
     const idx = this.seats.findIndex((s) => s.id === playerId);
     if (idx < 0) return;
     if (this.engine && this.engine.phase === 'playing') {
-      // 遊戲中離開視為斷線由 Bot 接管
+      // 遊戲中主動離開：標記 left 並視為斷線由 Bot 接管完本局，同時若為房主則立即轉交
       const s = this.seats[idx];
       s.connected = false;
       s.socketId = null;
+      s.left = true;
+      if (this.hostId === playerId) {
+        const nextHost = this.seats.find((x) => !x.isBot && x.connected);
+        if (nextHost) this.hostId = nextHost.id;
+      }
       this.broadcastLobby();
       this.bots.scheduledVersion = -1;
       this.bots.schedule();
@@ -127,6 +147,18 @@ export class Room {
       this.hostId = nextHost?.id || null;
     }
     this.broadcastLobby();
+  }
+
+  pruneLeftSeats() {
+    const before = this.seats.length;
+    this.seats = this.seats.filter((s) => !s.left);
+    if (this.seats.length !== before) {
+      const curHost = this.seatById(this.hostId);
+      if (!curHost || curHost.isBot) {
+        const nextHost = this.seats.find((s) => !s.isBot && s.connected) || this.seats.find((s) => !s.isBot);
+        this.hostId = nextHost?.id || null;
+      }
+    }
   }
 
   addBot(byId) {
@@ -201,11 +233,14 @@ export class Room {
 
   startGame(byId) {
     if (byId !== this.hostId) return { ok: false, error: '只有房主可以開始遊戲' };
+    this.pruneLeftSeats();
     const mode = getMode(this.modeId);
     if (this.seats.length < mode.minPlayers) {
+      this.broadcastLobby();
       return { ok: false, error: `${mode.name} 至少需要 ${mode.minPlayers} 位玩家（可加入 Bot 補位）` };
     }
     if (this.teams.enabled && this.seats.length < this.teams.count * 2) {
+      this.broadcastLobby();
       return { ok: false, error: `組隊模式（${this.teams.count} 隊）至少需要 ${this.teams.count * 2} 位玩家` };
     }
     this.stopTimers();
@@ -228,6 +263,7 @@ export class Room {
     if (byId !== this.hostId) return { ok: false, error: '只有房主可以返回大廳' };
     this.stopTimers();
     this.engine = null;
+    this.pruneLeftSeats();
     this.broadcastLobby();
     for (const s of this.seats) {
       if (s.socketId) this.io.to(s.socketId).emit('game:ended');

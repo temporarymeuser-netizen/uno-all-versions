@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "test": "node --test test/",
+    "test": "node --test --test-force-exit test/engine.test.js test/socket.integration.test.js test/multiplayer.real.test.js",
     "simulate": "node test/simulate.js"
   },
   "engines": {

@@ -52,6 +52,7 @@ export function initLobby({ onEnterLobby, onLeaveToEntry }) {
 
   btnCreate.addEventListener('click', async () => {
     sound.unlock();
+    store.seq = 0;
     const res = await net.call('room:create', { name: getName(), token: store.token });
     if (!res.ok) return showToast(res.error, 'error');
     store.meId = res.meId;
@@ -64,6 +65,7 @@ export function initLobby({ onEnterLobby, onLeaveToEntry }) {
     sound.unlock();
     const clean = String(code || '').trim().toUpperCase();
     if (clean.length !== 4) return showToast('請輸入 4 碼房號', 'error');
+    store.seq = 0;
     const res = await net.call('room:join', { code: clean, name: getName(), token: store.token });
     if (!res.ok) return showToast(res.error, 'error');
     store.meId = res.meId;
@@ -85,6 +87,7 @@ export function initLobby({ onEnterLobby, onLeaveToEntry }) {
     await net.call('room:leave');
     store.lobby = null;
     store.game = null;
+    store.seq = 0;
     store.saveRoom('');
     history.replaceState(null, '', '/');
     onLeaveToEntry();

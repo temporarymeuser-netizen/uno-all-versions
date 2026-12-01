@@ -21,7 +21,7 @@ test('Socket 整合：建房、加 Bot、切換模式、開局與斷線重連回
   const url = `http://127.0.0.1:${port}`;
   const token = 'test-token-reconnect-1';
 
-  const c1 = ioc(url, { transports: ['websocket'] });
+  const c1 = ioc(url, { transports: ['websocket'], reconnection: false });
   await waitEvent(c1, 'connect');
 
   try {
@@ -46,7 +46,7 @@ test('Socket 整合：建房、加 Bot、切換模式、開局與斷線重連回
 
     // 模擬斷線後用同一個 token 重連
     c1.disconnect();
-    const c2 = ioc(url, { transports: ['websocket'] });
+    const c2 = ioc(url, { transports: ['websocket'], reconnection: false });
     await waitEvent(c2, 'connect');
     const resyncP = waitEvent(c2, 'game:update');
     const rejoined = await emitAck(c2, 'room:join', { code: created.code, name: '艾文', token });
@@ -57,10 +57,11 @@ test('Socket 整合：建房、加 Bot、切換模式、開局與斷線重連回
     assert.equal(synced.state.me.id, created.meId);
     c2.disconnect();
   } finally {
-    c1.disconnect();
+    c1.close();
     rooms.close();
+    io.disconnectSockets(true);
     io.close();
-    server.close();
     server.closeAllConnections?.();
+    server.close();
   }
 });

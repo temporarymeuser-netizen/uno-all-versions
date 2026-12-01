@@ -28,19 +28,6 @@ document.querySelectorAll('.sound-toggle').forEach((btn) => {
   btn.addEventListener('click', () => {
     sound.toggle();
     syncSoundIcons();
-
-// 套用儲存的牌桌場景並綁定切換按鈕
-store.setScene(store.scene);
-const sceneLabel = (id) => SCENES.find((s) => s.id === id)?.name || id;
-document.querySelectorAll('.scene-toggle').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    showSceneModal(store.scene, (id) => {
-      store.setScene(id);
-      if (id === 'random') showToast(`🎲 已開啟隨機場景（目前：${sceneLabel(store.activeScene)}）`, 'success');
-      else showToast(`已切換至 ${sceneLabel(id)}`, 'success');
-    });
-  });
-});
   });
 });
 syncSoundIcons();
@@ -72,7 +59,7 @@ initTable();
 initEmotes();
 
 net.on('connect', async () => {
-  // 重新整理後自動重連原房間（僅當 URL 沒有邀請不同房間時）
+  // 重新整理後自動重連原房間（僅當該分頁先前已在同一房間時）
   const params = new URLSearchParams(window.location.search);
   const urlRoom = params.get('room')?.trim().toUpperCase();
   const targetRoom = urlRoom && store.lastRoom === urlRoom ? urlRoom : (!urlRoom && store.lastRoom ? store.lastRoom : null);
@@ -88,9 +75,22 @@ net.on('connect', async () => {
   }
 });
 
+net.on('disconnect', () => {
+  if (store.lobby) {
+    showToast('連線中斷，正在嘗試自動重連…', 'error');
+  }
+});
+
 net.on('room:update', (data) => {
+  const prevHost = store.lobby?.hostId;
   renderLobby(data);
-  if (!data.inGame && !views.table.classList.contains('active')) {
+  if (views.table.classList.contains('active') && store.game) {
+    // 遊戲中若有玩家斷線／重連或房主轉移，即時更新牌桌狀態與結算按鈕
+    if (prevHost && prevHost !== data.hostId && data.hostId === store.meId) {
+      showToast('👑 原房主已離線，你已成為新房主！', 'info');
+    }
+    renderTable(store.game);
+  } else if (!data.inGame && !views.table.classList.contains('active')) {
     showView('lobby');
   }
 });
@@ -99,7 +99,9 @@ net.on('room:kicked', ({ reason }) => {
   showToast(reason || '你已離開房間', 'error');
   store.lobby = null;
   store.game = null;
+  store.seq = 0;
   store.saveRoom('');
+  history.replaceState(null, '', '/');
   closeModal();
   showView('entry');
 });
@@ -111,7 +113,7 @@ net.on('game:update', ({ state, events }) => {
       const picked = store.rollRandomScene();
       showToast(`🎲 本局隨機場景：${sceneLabel(picked)}`, 'info');
     }
-    if (!views.table.classList.contains('active')) {
+    if (!views.table.classList.contains('active') || isNewDeal) {
       closeModal();
       showView('table');
       renderTable(state);
@@ -125,6 +127,7 @@ net.on('game:update', ({ state, events }) => {
 
 net.on('game:ended', () => {
   store.game = null;
+  store.seq = 0;
   closeModal();
   showView('lobby');
 });

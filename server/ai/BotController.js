@@ -35,7 +35,7 @@ export class BotController {
           const p = g.player(vid);
           if (!p || !isControlledByBot(p)) continue;
           this.later(1100 + Math.random() * 1200, () => {
-            if (!g.pending || g.pending.id !== pid) return;
+            if (!g.pending || g.pending.id !== pid || !isControlledByBot(p)) return;
             const it = decidePending(g, p, level);
             if (it) this.room.applyIntent(p.id, it);
           });
@@ -43,8 +43,10 @@ export class BotController {
         return;
       }
       const p = g.player(g.pending.playerId);
+      const pid = g.pending.id;
       if (p && isControlledByBot(p)) {
         this.later(1200 + Math.random() * 800, () => {
+          if (!g.pending || g.pending.id !== pid || !isControlledByBot(p)) return;
           const it = decidePending(g, p, level);
           if (it) this.room.applyIntent(p.id, it);
         });
@@ -60,7 +62,7 @@ export class BotController {
       const catchProb = level === 'easy' ? 0.25 : (level === 'hard' ? 0.85 : 0.55);
       if (catcher && Math.random() < catchProb) {
         this.later(2200 + Math.random() * 1200, () => {
-          if (g.phase === 'playing' && vuln.unoVulnerableUntil > g.now()) {
+          if (g.phase === 'playing' && vuln.unoVulnerableUntil > g.now() && isControlledByBot(catcher)) {
             this.room.applyIntent(catcher.id, { type: 'catch', targetId: vuln.id });
           }
         });
@@ -76,9 +78,9 @@ export class BotController {
         if (!isControlledByBot(p) || p.id === g.liar.playerId || p.eliminated) continue;
         const key = `${wid}:${p.id}`;
         if (this.liarHandled.has(key)) continue;
-        this.liarHandled.add(key);
         this.later(1200 + Math.random() * 1300, () => {
-          if (!g.liar || g.liar.id !== wid) return;
+          if (!g.liar || g.liar.id !== wid || !isControlledByBot(p)) return;
+          this.liarHandled.add(key);
           const it = decideLiarReaction(g, p, level);
           if (it) this.room.applyIntent(p.id, it);
         });
@@ -91,7 +93,7 @@ export class BotController {
     if (cur && isControlledByBot(cur) && !g.blockedReason(cur)) {
       const delay = extraDelay + 1600 + Math.random() * 900;
       this.later(delay, () => {
-        if (g.phase !== 'playing' || g.currentPlayer() !== cur) return;
+        if (g.phase !== 'playing' || g.currentPlayer() !== cur || !isControlledByBot(cur)) return;
         const it = decideTurn(g, cur, level);
         if (it) this.room.applyIntent(cur.id, it);
       });
