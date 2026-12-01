@@ -111,10 +111,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   flex-shrink: 0;
 }
-.lobby-title { display: flex; align-items: center; gap: 12px; }
-.room-code-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lobby-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lobby-header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.room-code-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .label-sm { font-size: 12px; color: var(--text-muted); }
 .room-code { font-size: 22px; letter-spacing: 4px; color: #fde047; }
 
@@ -140,9 +142,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.panel-head h2 {
+  margin: 0;
+  font-size: 17px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
-.panel-head h2 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.panel-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 
 .badge {
   font-size: 12px;
@@ -310,6 +326,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   flex-shrink: 0;
 }
-.lobby-status { font-size: 14px; color: var(--text-muted); font-weight: 600; }
+.lobby-status { font-size: 14px; color: var(--text-muted); font-weight: 600; min-width: 0; }
