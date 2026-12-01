@@ -169,22 +169,44 @@
 
 /* 手機橫向（矮螢幕） */
 @media (max-height: 520px) {
-  .table-hud { padding: 5px 10px; }
-  .center-arena { width: 230px; height: 146px; }
-  .pile, .discard-cards { width: 66px; height: 98px; }
-  .discard-cards .card, .draw-pile .card { --card-w: 66px; --card-h: 98px; }
-  .hand-container { height: 104px; }
-  .hand-fan { height: 98px; }
-  .hand-slot .card { --card-w: 64px; --card-h: 96px; }
-  .seat-pod.pos-top { flex-direction: column; gap: 4px; }
+  #view-entry { align-items: flex-start; overflow-y: auto; padding: 10px 16px; }
+  .entry-card { margin: auto; padding: 16px 20px; gap: 10px; }
+  .brand-oval { width: 110px; height: 58px; }
+  .brand-oval span { font-size: 32px; }
+  .brand-sub { margin-top: 6px; }
+
+  #view-lobby { padding: 6px 10px; gap: 6px; }
+  .lobby-header, .lobby-footer { padding: 6px 12px; border-radius: 12px; }
+  .btn-lg { padding: 9px 18px; font-size: 14px; }
+
+  .table-hud { padding: 4px 10px; }
+  .center-arena { width: 220px; height: 132px; margin-top: 26px; }
+  .pile, .discard-cards { width: 62px; height: 92px; }
+  .discard-cards .card, .draw-pile .card { --card-w: 62px; --card-h: 92px; }
+  .seat-card { padding: 4px 8px; gap: 6px; border-radius: 12px; }
+  .pod-avatar { width: 28px; height: 28px; border-radius: 8px; }
+  .pod-name { font-size: 11.5px; max-width: 72px; }
+  .seat-pod.pos-top { flex-direction: row; gap: 8px; }
   .seat-pod.pos-left .pod-mini-hand,
   .seat-pod.pos-right .pod-mini-hand { transform: none; }
-  .pod-mini-hand:not(.mate-hand) { height: 42px; }
-  .pod-mini-hand .card.card-opp { --card-w: 28px; --card-h: 42px; margin-left: -18px; }
+  .pod-mini-hand:not(.mate-hand) { height: 38px; }
+  .pod-mini-hand .card.card-opp { --card-w: 26px; --card-h: 38px; margin-left: -16px; }
   .pod-mini-hand .card.card-opp:first-child { margin-left: 0; }
-  .pod-mini-hand.mate-hand { height: 52px; }
-  .pod-mini-hand.mate-hand .card.card-mate { --card-w: 35px; --card-h: 52px; margin-left: -16px; }
+  .pod-mini-hand.mate-hand { height: 46px; }
+  .pod-mini-hand.mate-hand .card.card-mate { --card-w: 31px; --card-h: 46px; margin-left: -14px; }
   .pod-mini-hand.mate-hand .card.card-mate:first-child { margin-left: 0; }
+
+  .player-dock { padding: 2px 10px 6px; }
+  .dock-controls { margin-bottom: 2px; }
+  .my-avatar-ring { width: 42px; height: 42px; }
+  .my-avatar-img { width: 32px; height: 32px; }
+  .btn-chat-orb { width: 40px; height: 40px; }
+  .chat-orb-ico { font-size: 15px; }
+  .chat-orb-lbl { font-size: 9px; }
+  .btn-uno { width: 48px; height: 48px; padding: 0; font-size: 14px; }
+  .hand-container { height: 92px; }
+  .hand-fan { height: 88px; }
+  .hand-slot .card { --card-w: 58px; --card-h: 87px; }
 }
 
 /* 彈窗內部輔助樣式 */

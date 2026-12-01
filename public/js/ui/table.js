@@ -319,9 +319,9 @@ function renderSeats(state) {
     let cy = 20;
     if (!mobileCrowd) {
       if (isMobile) {
-        // 2～4 人手機直向：交錯排列不重疊
+        // 2～4 人手機直向：交錯排列不重疊（相容 360x780 小手機高度）
         if (n === 3) {
-          const tri = [{ x: 22, y: 31 }, { x: 50, y: 12 }, { x: 78, y: 31 }];
+          const tri = [{ x: 22, y: 35 }, { x: 50, y: 11 }, { x: 78, y: 35 }];
           cx = tri[idx].x;
           cy = tri[idx].y;
         } else if (n === 2) {
@@ -338,8 +338,8 @@ function renderSeats(state) {
         const spanPi = n >= 7 ? 1.24 : (n >= 4 ? 1.08 : 0.88);
         const angle = Math.PI * (startPi - t * spanPi);
         const rx = window.innerWidth < 920 ? (n >= 4 ? 40 : 37) : (n >= 7 ? 43 : (isShort ? 40 : 41));
-        const ry = n >= 7 ? 40 : (isShort ? 38 : 39);
-        const centerY = n >= 7 ? 53 : (isShort ? 48 : 49);
+        const ry = n >= 7 ? 40 : (isShort ? 40 : 39);
+        const centerY = n >= 7 ? 53 : (isShort ? 46 : 49);
         cx = 50 + Math.cos(angle) * rx;
         cy = centerY - Math.sin(angle) * ry;
       }
