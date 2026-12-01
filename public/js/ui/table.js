@@ -50,6 +50,9 @@ const handFan = document.getElementById('hand-fan');
 let lastPendingId = null;
 let lastResultsKey = null;
 let lastMyTurnSerial = -1;
+let lastDiscardKey = '';
+let lastWinW = window.innerWidth;
+let lastWinH = window.innerHeight;
 let bannerTimer = null;
 let rafId = null;
 
@@ -105,6 +108,12 @@ export function initTable() {
   });
 
   window.addEventListener('resize', () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    // 忽略手機瀏覽器網址列收合造成的微小高度變化，避免卡牌重繪抖動
+    if (Math.abs(w - lastWinW) < 4 && Math.abs(h - lastWinH) < 90) return;
+    lastWinW = w;
+    lastWinH = h;
     if (store.game) {
       renderSeats(store.game);
       renderHand(store.game);
@@ -182,21 +191,25 @@ export function renderTable(state) {
     ? `吃 +${state.stack.total}`
     : (state.mode.hasLauncher ? '按發牌機！' : '抽牌');
 
-  // 棄牌堆（顯示最近 4 張帶自然旋角；若頂牌為萬用牌則染上選定顏色發光框）
-  discardCardsEl.innerHTML = '';
+  // 棄牌堆（Keyed 比對：沒變動時不清空重建 DOM，避免手機閃爍抖動）
   const topCards = state.discardTop.slice(-4);
-  topCards.forEach((c, idx) => {
-    const el = createCardEl(c, { side: state.side, size: 'md' });
-    const isTop = idx === topCards.length - 1;
-    const f = isTop ? state.topFace : (state.side === 'dark' && c.dark ? c.dark : c.light);
-    if (isTop && f?.color === 'wild' && state.activeColor && state.mode.usesColor) {
-      el.classList.add(`chosen-${state.activeColor}`);
-    }
-    const seed = (c.id?.charCodeAt(0) || idx) % 15 - 7;
-    el.style.transform = `rotate(${seed * 1.8}deg)`;
-    el.style.zIndex = String(idx + 1);
-    discardCardsEl.appendChild(el);
-  });
+  const discardKey = `${topCards.map((c) => `${c.id}:${!!c.hidden}`).join(',')}|${state.side}|${state.activeColor}|${state.topFace?.color}`;
+  if (discardKey !== lastDiscardKey) {
+    lastDiscardKey = discardKey;
+    discardCardsEl.innerHTML = '';
+    topCards.forEach((c, idx) => {
+      const el = createCardEl(c, { side: state.side, size: 'md' });
+      const isTop = idx === topCards.length - 1;
+      const f = isTop ? state.topFace : (state.side === 'dark' && c.dark ? c.dark : c.light);
+      if (isTop && f?.color === 'wild' && state.activeColor && state.mode.usesColor) {
+        el.classList.add(`chosen-${state.activeColor}`);
+      }
+      const seed = (c.id?.charCodeAt(0) || idx) % 15 - 7;
+      el.style.transform = `rotate(${seed * 1.8}deg)`;
+      el.style.zIndex = String(idx + 1);
+      discardCardsEl.appendChild(el);
+    });
+  }
 
   if (state.declared) {
     declaredBanner.classList.remove('hidden');
@@ -285,35 +298,51 @@ function renderSeats(state) {
     others.push(state.players[(meIdx + i) % state.players.length]);
   }
   const n = others.length;
-  if (!n) return;
+  if (!n) {
+    seatsLayer.className = 'seats-layer';
+    return;
+  }
 
   const isMobile = window.innerWidth < 640;
   const isShort = window.innerHeight < 520;
+  const mobileCrowd = isMobile && n >= 4; // 5～12 人手機緊湊頂部座位列
+  const crowdTier = n >= 7 ? 'crowd-lg' : (n >= 4 ? 'crowd-md' : '');
+
+  if (mobileCrowd) {
+    seatsLayer.className = `seats-layer mobile-crowd-grid ${n >= 7 ? 'cols-4' : 'cols-3'}`;
+  } else {
+    seatsLayer.className = `seats-layer${crowdTier ? ` ${crowdTier}` : ''}`;
+  }
+
   others.forEach((p, idx) => {
-    let cx;
-    let cy;
-    if (isMobile) {
-      // 手機直向：避開頂部 HUD 並拉開上下層間距，確保彼此不重疊也不碰到中央牌堆
-      if (n === 3) {
-        const tri = [{ x: 22, y: 31 }, { x: 50, y: 12 }, { x: 78, y: 31 }];
-        cx = tri[idx].x;
-        cy = tri[idx].y;
+    let cx = 50;
+    let cy = 20;
+    if (!mobileCrowd) {
+      if (isMobile) {
+        // 2～4 人手機直向：交錯排列不重疊
+        if (n === 3) {
+          const tri = [{ x: 22, y: 31 }, { x: 50, y: 12 }, { x: 78, y: 31 }];
+          cx = tri[idx].x;
+          cy = tri[idx].y;
+        } else if (n === 2) {
+          cx = idx === 0 ? 28 : 72;
+          cy = 18;
+        } else {
+          cx = 50;
+          cy = 15;
+        }
       } else {
-        const cols = Math.min(n, 2);
-        const row = Math.floor(idx / cols);
-        const col = idx % cols;
-        const rowCount = Math.min(cols, n - row * cols);
-        cx = ((col + 0.5) / rowCount) * 84 + 8;
-        cy = 12 + row * 18;
+        // 桌面／iPad：依人數調整馬蹄鐵展開角度與半徑（5～12 人向兩側下方延伸，完全不互撞）
+        const t = n === 1 ? 0.5 : idx / (n - 1);
+        const startPi = n >= 7 ? 1.12 : (n >= 4 ? 1.04 : 0.94);
+        const spanPi = n >= 7 ? 1.24 : (n >= 4 ? 1.08 : 0.88);
+        const angle = Math.PI * (startPi - t * spanPi);
+        const rx = window.innerWidth < 920 ? (n >= 4 ? 40 : 37) : (n >= 7 ? 43 : (isShort ? 40 : 41));
+        const ry = n >= 7 ? 40 : (isShort ? 38 : 39);
+        const centerY = n >= 7 ? 53 : (isShort ? 48 : 49);
+        cx = 50 + Math.cos(angle) * rx;
+        cy = centerY - Math.sin(angle) * ry;
       }
-    } else {
-      // 桌面／iPad：沿上方半橢圓均勻排列（iPad 直向內縮水平半徑避免左右裁切）
-      const t = n === 1 ? 0.5 : idx / (n - 1);
-      const angle = Math.PI * (0.94 - t * 0.88);
-      const rx = window.innerWidth < 920 ? 37 : (isShort ? 40 : 41);
-      const ry = isShort ? 38 : 39;
-      cx = 50 + Math.cos(angle) * rx;
-      cy = (isShort ? 48 : 49) - Math.sin(angle) * ry;
     }
 
     const posClass = !isMobile
@@ -322,19 +351,21 @@ function renderSeats(state) {
     const pod = document.createElement('div');
     pod.className = `seat-pod${posClass}${p.id === state.currentId ? ' active' : ''}${p.eliminated ? ' eliminated' : ''}${p.visible ? ' teammate' : ''}`;
     pod.dataset.playerId = p.id;
-    pod.style.left = `${cx}%`;
-    pod.style.top = `${cy}%`;
+    if (!mobileCrowd) {
+      pod.style.left = `${cx}%`;
+      pod.style.top = `${cy}%`;
+    }
 
     const avStyle = AVATAR_STYLES[p.seat % AVATAR_STYLES.length];
     const countClass = p.count === 1 ? 'uno-warn' : (state.mercyLimit && p.count >= state.mercyLimit - 5 ? 'danger' : '');
     const pow = state.extras?.power?.[p.id];
     const isLinked = state.extras?.linked?.includes(p.id);
     const subParts = [
-      p.isBot && !isMobile ? 'AI' : null,
-      p.team != null ? `<span class="team-dot t${p.team}"></span>${TEAM_NAMES[p.team]}` : null,
+      p.isBot && !isMobile && n < 7 ? 'AI' : null,
+      p.team != null ? `<span class="team-dot t${p.team}"></span>${mobileCrowd && n >= 7 ? '' : TEAM_NAMES[p.team]}` : null,
       pow ? `<span class="power-dot ${pow}" title="能力牌"></span>` : null,
-      isLinked ? '🔗綁定' : null,
-      p.visible ? (isMobile ? '看牌' : '點看手牌') : null,
+      isLinked ? (mobileCrowd ? '🔗' : '🔗綁定') : null,
+      p.visible ? (isMobile || n >= 7 ? '看牌' : '點看手牌') : null,
     ].filter(Boolean).join(' · ');
 
     pod.innerHTML = `
@@ -343,17 +374,21 @@ function renderSeats(state) {
         <div class="pod-avatar" style="background:${avStyle.bg}">${avatarSvg(p.seat)}</div>
         <div class="pod-info">
           <div class="pod-name">${p.name}</div>
-          <div class="pod-sub">${p.eliminated ? '已淘汰' : (subParts || '玩家')}</div>
+          <div class="pod-sub">${p.eliminated ? '淘汰' : (subParts || '玩家')}</div>
         </div>
         <div class="pod-count ${countClass}">${p.count}</div>
       </div>
     `;
 
-    // 手遊級大比例手牌（隊友顯示正面大卡！對手顯示黑紅金 UNO 大卡背，Flip 顯示反面！）
-    if (!p.eliminated && p.count > 0) {
+    // 手牌預覽（手機 5+ 人或桌面 8+ 人非隊友時隱藏大卡背，保持牌桌清爽）
+    const showMiniHand = !p.eliminated && p.count > 0 && !mobileCrowd && (n < 7 || p.visible);
+    if (showMiniHand) {
       const mini = document.createElement('div');
       mini.className = `pod-mini-hand${p.visible ? ' mate-hand' : ''}`;
-      const showN = Math.min(p.count, p.visible ? (isMobile ? 6 : 8) : (isMobile ? 4 : 6));
+      const maxCards = p.visible
+        ? (n >= 7 ? 4 : (n >= 4 || isMobile ? 5 : 8))
+        : (n >= 4 || isMobile ? 4 : 6);
+      const showN = Math.min(p.count, maxCards);
       const size = p.visible ? 'mate' : 'opp';
       for (let k = 0; k < showN; k++) {
         const cardData = p.hand && p.hand[k] ? p.hand[k] : null;
@@ -465,68 +500,97 @@ function renderControls(state) {
 }
 
 function renderHand(state) {
-  handFan.innerHTML = '';
   const me = state.me;
-  if (!me) return;
+  if (!me || !me.hand.length) {
+    handFan.innerHTML = '';
+    return;
+  }
 
   const cards = me.hand;
   const n = cards.length;
-  if (!n) return;
-
   const isMobile = window.innerWidth < 640;
-  const cardW = isMobile ? 72 : 88;
-  const sidePad = isMobile ? 48 : 36;
-  const maxSpan = Math.max(120, Math.min(window.innerWidth - sidePad, 860) - cardW);
+  const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const cardW = isMobile ? 68 : 88;
+  const sidePad = isMobile ? 44 : 36;
+  const maxSpan = Math.max(110, Math.min(window.innerWidth - sidePad, 860) - cardW);
   const step = n > 1 ? Math.min(cardW * 0.62, maxSpan / (n - 1)) : 0;
   const totalW = step * (n - 1);
-  const maxAngle = isMobile ? Math.min(11, n * 1.2) : Math.min(24, n * 2.2);
+  const maxAngle = isMobile ? Math.min(9, n * 1.0) : Math.min(24, n * 2.2);
+
+  // Keyed DOM：重用既有 .hand-slot 節點，避免每次狀態同步清空重建造成手機卡牌抖動閃爍
+  const existing = new Map();
+  for (const ch of [...handFan.children]) {
+    if (ch.dataset.cardId) existing.set(ch.dataset.cardId, ch);
+  }
+  const keepIds = new Set(cards.map((c) => c.id));
+  for (const [id, el] of existing) {
+    if (!keepIds.has(id)) el.remove();
+  }
 
   cards.forEach((c, idx) => {
-    const norm = n > 1 ? (idx / (n - 1)) * 2 - 1 : 0; // -1 .. 1
-    const x = -totalW / 2 + idx * step - cardW / 2;
-    const angle = norm * maxAngle;
-    const arcY = Math.abs(norm) * Math.abs(norm) * (isMobile ? 14 : 22);
+    const norm = n > 1 ? (idx / (n - 1)) * 2 - 1 : 0;
+    const x = Math.round((-totalW / 2 + idx * step - cardW / 2) * 10) / 10;
+    const angle = Math.round(norm * maxAngle * 10) / 10;
+    const arcY = Math.round(Math.abs(norm) * Math.abs(norm) * (isMobile ? 12 : 22) * 10) / 10;
 
     const canClick = store.faceDownMode
       ? me.canFaceDown
       : (store.teamPassMode ? me.canTeamPass : c.playable);
 
     const isSelected = store.selectedCardId === c.id;
-    const slot = document.createElement('div');
-    slot.className = `hand-slot${canClick ? ' playable' : ' dimmed'}${isSelected ? ' selected' : ''}${store.suggestedCardId === c.id ? ' suggested' : ''}`;
-    slot.dataset.cardId = c.id;
-    slot.style.zIndex = String(idx + 1);
-
-    // 輪到自己時：可出的牌自動上浮 14px + 金光外框（仿官方手遊）
     const popOffset = canClick ? -14 : 6;
     const baseTransform = `translate3d(${x}px, ${arcY + popOffset}px, 0) rotate(${angle}deg)`;
-    const liftTransform = `translate3d(${x}px, -36px, 0) rotate(0deg) scale(1.14)`;
-    slot.style.transform = isSelected ? liftTransform : baseTransform;
+    const liftTransform = `translate3d(${x}px, -34px, 0) rotate(0deg) scale(1.12)`;
 
-    slot.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') slot.style.transform = liftTransform;
-    });
-    slot.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'mouse' && store.selectedCardId !== c.id) slot.style.transform = baseTransform;
-    });
+    let slot = existing.get(c.id);
+    if (!slot) {
+      slot = document.createElement('div');
+      slot.dataset.cardId = c.id;
+      slot.appendChild(createCardEl(c, { side: state.side }));
 
-    slot.appendChild(createCardEl(c, { side: state.side }));
-
-    slot.addEventListener('click', (e) => {
-      e.stopPropagation();
-      sound.unlock();
-      if (!canClick) return;
-      // 觸控裝置兩段式點擊：第一下放大預覽，第二下出牌
-      if (window.matchMedia('(pointer: coarse)').matches && store.selectedCardId !== c.id) {
-        store.selectedCardId = c.id;
-        renderHand(state);
-        return;
+      slot.addEventListener('pointerenter', (e) => {
+        if (isFinePointer && e.pointerType === 'mouse') {
+          slot.style.transform = slot._liftTransform || liftTransform;
+        }
+      });
+      slot.addEventListener('pointerleave', (e) => {
+        if (isFinePointer && e.pointerType === 'mouse' && store.selectedCardId !== slot.dataset.cardId) {
+          slot.style.transform = slot._baseTransform || baseTransform;
+        }
+      });
+      slot.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sound.unlock();
+        if (!slot._canClick || !store.game) return;
+        const curCard = slot._cardRef;
+        if (!isFinePointer && store.selectedCardId !== curCard.id) {
+          store.selectedCardId = curCard.id;
+          renderHand(store.game);
+          return;
+        }
+        store.selectedCardId = null;
+        handleCardPlay(store.game, curCard);
+      });
+      handFan.appendChild(slot);
+    } else {
+      // Flip 雙面卡切換淺／深面時直接翻轉既有 DOM，觸發流暢 3D 翻牌動畫
+      const cardEl = slot.firstElementChild;
+      if (cardEl?.classList.contains('two-sided')) {
+        cardEl.classList.toggle('show-back', state.side === 'dark');
       }
-      store.selectedCardId = null;
-      handleCardPlay(state, c);
-    });
+      // 確保 DOM 順序與手牌一致
+      if (handFan.children[idx] !== slot) {
+        handFan.insertBefore(slot, handFan.children[idx] || null);
+      }
+    }
 
-    handFan.appendChild(slot);
+    slot._cardRef = c;
+    slot._canClick = canClick;
+    slot._baseTransform = baseTransform;
+    slot._liftTransform = liftTransform;
+    slot.className = `hand-slot${canClick ? ' playable' : ' dimmed'}${isSelected ? ' selected' : ''}${store.suggestedCardId === c.id ? ' suggested' : ''}`;
+    slot.style.zIndex = String(idx + 1);
+    slot.style.transform = isSelected ? liftTransform : baseTransform;
   });
 }
 

@@ -48,13 +48,17 @@ export function createCardEl(card, opts = {}) {
 
   // Flip 雙面卡：front 放 light，back 放 dark（透過 .show-back 做 3D 翻轉）
   if (card.dark && card.light) {
+    el.classList.add('two-sided');
     inner.appendChild(buildFaceEl(card.light, 'face-front', false));
     inner.appendChild(buildFaceEl(card.dark, 'face-back', true));
     if (side === 'dark') el.classList.add('show-back');
   } else if (card.light) {
-    inner.appendChild(buildFaceEl(card.light, 'face-front', false));
-    inner.appendChild(buildFaceEl(null, 'face-back'));
-    if (opts.showBack) el.classList.add('show-back');
+    if (opts.showBack) {
+      el.classList.add('card-back');
+      inner.appendChild(buildFaceEl(null, 'face-back'));
+    } else {
+      inner.appendChild(buildFaceEl(card.light, 'face-front', false));
+    }
   } else if (card.dark) {
     // 只有 dark 面（Flip 對手反面可見）
     inner.appendChild(buildFaceEl(card.dark, 'face-front', true));

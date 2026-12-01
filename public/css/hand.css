@@ -172,7 +172,6 @@
   padding: 0;
   transition: transform 0.14s ease;
 }
-.btn-chat-orb:hover { transform: translateY(-2px) scale(1.06); }
 .btn-chat-orb:active { transform: scale(0.93); }
 .chat-orb-ico { font-size: 20px; line-height: 1; }
 .chat-orb-lbl { font-size: 10px; font-weight: 900; color: #451a03; line-height: 1; margin-top: 1px; }
@@ -225,8 +224,10 @@
   bottom: 4px;
   left: 50%;
   transform-origin: bottom center;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, z-index 0s;
-  will-change: transform;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  touch-action: manipulation;
   cursor: pointer;
 }
 
@@ -251,8 +252,14 @@
   animation: pulseFast 0.9s infinite;
 }
 
-.hand-slot:hover,
 .hand-slot.selected {
   z-index: 50 !important;
   filter: brightness(1.06);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hand-slot:hover {
+    z-index: 50 !important;
+    filter: brightness(1.06);
+  }
+  .btn-chat-orb:hover { transform: translateY(-2px) scale(1.06); }
 }

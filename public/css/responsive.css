@@ -107,6 +107,54 @@
   .pod-mini-hand.mate-hand .card.card-mate { --card-w: 35px; --card-h: 52px; margin-left: -16px; }
   .pod-mini-hand.mate-hand .card.card-mate:first-child { margin-left: 0; }
 
+  /* 手機版 5～12 人頂部緊湊膠囊座位網格（不遮擋中央牌堆） */
+  .seats-layer.mobile-crowd-grid {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    right: 8px;
+    bottom: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    pointer-events: auto;
+  }
+  .seats-layer.mobile-crowd-grid.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .seats-layer.mobile-crowd-grid .seat-pod {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    min-width: 0;
+    width: 100%;
+    gap: 2px;
+  }
+  .seats-layer.mobile-crowd-grid .seat-card {
+    width: 100%;
+    padding: 4px 6px;
+    gap: 5px;
+    border-radius: 10px;
+    justify-content: space-between;
+  }
+  .seats-layer.mobile-crowd-grid .seat-pod.active .seat-card {
+    transform: none;
+  }
+  .seats-layer.mobile-crowd-grid .pod-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border-width: 1.5px;
+  }
+  .seats-layer.mobile-crowd-grid .pod-info { flex: 1; min-width: 0; }
+  .seats-layer.mobile-crowd-grid .pod-name { max-width: 100%; font-size: 11px; }
+  .seats-layer.mobile-crowd-grid .pod-sub { font-size: 9.5px; gap: 3px; }
+  .seats-layer.mobile-crowd-grid .pod-count { padding: 1px 5px; font-size: 11px; }
+  .seats-layer.mobile-crowd-grid .pod-mini-hand { display: none !important; }
+  .seats-layer.mobile-crowd-grid.cols-4 .pod-avatar { display: none; }
+
   .hand-container { height: 124px; }
   .hand-fan { height: 116px; }
   .hand-slot { bottom: 10px; }

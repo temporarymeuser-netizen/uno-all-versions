@@ -4,22 +4,28 @@
   --card-h: 132px;
   width: var(--card-w);
   height: var(--card-h);
-  perspective: 900px;
   position: relative;
   flex-shrink: 0;
   user-select: none;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.card.two-sided {
+  perspective: 900px;
 }
 
 .card-inner {
   position: relative;
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   border-radius: 14px;
 }
+.card.two-sided .card-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-.card.show-back .card-inner {
+.card.two-sided.show-back .card-inner {
   transform: rotateY(180deg);
 }
 
@@ -27,8 +33,6 @@
   position: absolute;
   inset: 0;
   border-radius: 14px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   overflow: hidden;
   border: 5px solid #ffffff;
   box-shadow:
@@ -38,6 +42,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.card.two-sided .face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 /* 卡面高光玻璃反光 */
@@ -51,8 +59,10 @@
 }
 
 .face-back {
-  transform: rotateY(180deg);
   background: radial-gradient(circle at 35% 25%, #27272a, #09090b 78%);
+}
+.card.two-sided .face-back {
+  transform: rotateY(180deg);
 }
 .card.card-back .face-back {
   transform: none;

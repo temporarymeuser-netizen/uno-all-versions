@@ -135,8 +135,10 @@
 .draw-pile.can-draw {
   filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.92));
 }
-.draw-pile.can-draw:hover {
-  transform: perspective(550px) rotateX(12deg) rotateZ(-11deg) translateY(-6px) scale(1.04);
+@media (hover: hover) and (pointer: fine) {
+  .draw-pile.can-draw:hover {
+    transform: perspective(550px) rotateX(12deg) rotateZ(-11deg) translateY(-6px) scale(1.04);
+  }
 }
 .draw-pile:active {
   transform: perspective(550px) rotateX(16deg) rotateZ(-14deg) scale(0.95);
@@ -290,8 +292,47 @@
   transition: transform 0.16s ease, margin 0.16s ease;
 }
 .pod-mini-hand .card.card-mate:first-child { margin-left: 0; }
-.pod-mini-hand.mate-hand:hover .card.card-mate { margin-left: -14px; }
-.pod-mini-hand.mate-hand:hover .card.card-mate:first-child { margin-left: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .pod-mini-hand.mate-hand:hover .card.card-mate { margin-left: -14px; }
+  .pod-mini-hand.mate-hand:hover .card.card-mate:first-child { margin-left: 0; }
+}
+
+/* 多人模式自適應（5～7 人 crowd-md / 8～12 人 crowd-lg） */
+.seats-layer.crowd-md .seat-pod.pos-top,
+.seats-layer.crowd-lg .seat-pod.pos-top {
+  flex-direction: column;
+  gap: 5px;
+}
+.seats-layer.crowd-md .seat-card {
+  padding: 5px 10px 5px 6px;
+  gap: 7px;
+  border-radius: 14px;
+}
+.seats-layer.crowd-md .pod-avatar { width: 36px; height: 36px; border-radius: 10px; }
+.seats-layer.crowd-md .pod-name { max-width: 78px; font-size: 12px; }
+.seats-layer.crowd-md .pod-mini-hand { height: 56px; }
+.seats-layer.crowd-md .pod-mini-hand.mate-hand { height: 66px; }
+.seats-layer.crowd-md .pod-mini-hand .card.card-opp { --card-w: 36px; --card-h: 54px; margin-left: -22px; }
+.seats-layer.crowd-md .pod-mini-hand .card.card-opp:first-child { margin-left: 0; }
+.seats-layer.crowd-md .pod-mini-hand .card.card-mate { --card-w: 44px; --card-h: 66px; margin-left: -20px; }
+.seats-layer.crowd-md .pod-mini-hand .card.card-mate:first-child { margin-left: 0; }
+.seats-layer.crowd-md .seat-pod.pos-left .pod-mini-hand { transform: rotate(-14deg); }
+.seats-layer.crowd-md .seat-pod.pos-right .pod-mini-hand { transform: rotate(14deg); }
+
+.seats-layer.crowd-lg .seat-pod { min-width: 96px; gap: 3px; }
+.seats-layer.crowd-lg .seat-card {
+  padding: 4px 8px 4px 5px;
+  gap: 6px;
+  border-radius: 12px;
+}
+.seats-layer.crowd-lg .pod-avatar { width: 30px; height: 30px; border-radius: 8px; }
+.seats-layer.crowd-lg .pod-name { max-width: 68px; font-size: 11.5px; }
+.seats-layer.crowd-lg .pod-sub { font-size: 10px; }
+.seats-layer.crowd-lg .pod-count { padding: 2px 6px; font-size: 11.5px; }
+.seats-layer.crowd-lg .pod-mini-hand:not(.mate-hand) { display: none; }
+.seats-layer.crowd-lg .pod-mini-hand.mate-hand { height: 48px; }
+.seats-layer.crowd-lg .pod-mini-hand .card.card-mate { --card-w: 32px; --card-h: 48px; margin-left: -16px; }
+.seats-layer.crowd-lg .pod-mini-hand .card.card-mate:first-child { margin-left: 0; }
 
 /* 左／右側座位手牌：順著牌桌兩側斜邊乾淨對稱傾斜（仿官方手遊，不變形） */
 .seat-pod.pos-left .pod-mini-hand {
